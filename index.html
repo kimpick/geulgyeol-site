@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.amplitude.com/libs/; style-src 'self' https://cdn.jsdelivr.net/npm/@fontsource/; font-src https://cdn.jsdelivr.net/npm/@fontsource/; img-src 'self' data:; connect-src https://api2.amplitude.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.amplitude.com/libs/; style-src 'self' https://cdn.jsdelivr.net/npm/@fontsource/; font-src https://cdn.jsdelivr.net/npm/@fontsource/; img-src 'self' data:; connect-src 'self' https://api2.amplitude.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#1a120c">
@@ -22,7 +22,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hahmlet@5.3.0/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hahmlet@5.3.0/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script@5.3.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.3.0/400.css">
 <link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="film.css">
+<script src="film_gate.js"></script>
 <script type="module" src="landing.js"></script>
 </head>
 <body>
@@ -31,6 +34,7 @@
 <header class="top">
   <a class="brand" href="#main"><img src="img/icon.png" width="32" height="32" alt="">글자취</a>
   <nav aria-label="페이지 안"><a href="#day">하루의 순서</a><a href="#book">책으로 엮기</a><a href="#faq">자주 묻는 질문</a></nav>
+  <button type="button" class="sound" id="sound" aria-pressed="false">소리 켜기</button>
   <a class="button small" href="beta.html" data-cta="top">테스트 참여</a>
 </header>
 
@@ -43,105 +47,151 @@
 </aside>
 
 <main id="main" tabindex="-1">
-  <section class="hero">
-    <div class="hero-text">
-      <h1>하루 한 편,<br>내 글을 알아봐&nbsp;주는&nbsp;공책</h1>
-      <p>오늘 있었던 일을 다 적지 않아도 괜찮아요. 한 줄에 숨겨 둔 마음을 AI 글벗이 읽어 주고, 쓴 글은 별이 되어 쌓여요.</p>
-      <p class="actions"><a class="button" href="beta.html" data-cta="hero">테스트 참여하기</a><a class="more" href="#day">하루의 순서 보기</a></p>
-      <p class="fine">안드로이드 비공개 테스트 중이에요. 테스트 기간에는 무료이고 광고가 없어요.</p>
-    </div>
-
-    <div class="desk">
-      <div class="notebook">
-        <div class="page">
-          <p class="page-title">열어 둔 창</p>
-          <p class="writing" id="writing">창문을 열어 두었다. <mark data-mark="companion">바람이 먼저</mark> 들어왔다. 나는 <mark data-mark="friend">그 뒤를 따라</mark> <mark data-mark="editor">숨을 쉬었다.</mark></p>
-          <p class="reply" id="reply" data-mate="friend">열어 둔 건 창문만이 아닌 것 같았어요. 오늘 무언가를 꽤 오래 참고 계셨던 게 아닐까요?</p>
+<div class="reel">
+  <!-- 책상부터 밤하늘까지 한 카메라로 이어지는 장면. film.js가 움직인다. html.film이 아니면 보이지 않는다 -->
+  <div class="stage" id="stage">
+    <canvas id="room" aria-hidden="true"></canvas>
+    <div class="world" id="world">
+      <div class="book" id="book3d">
+        <div class="block" aria-hidden="true"><i class="under"></i><i class="side right"></i><i class="side front"></i><i class="side back"></i></div>
+        <div class="leaf-face base paper">
+          <p class="hand">적은 글은<br>이 페이지에만 머물러요.</p>
+          <p class="hand">저장하지도,<br>보내지도 않아요.</p>
+          <p class="hand">공책을 덮으면<br>별이 되러 가요.</p>
+        </div>
+        <div class="leaf" id="leaf-b">
+          <div class="leaf-face front paper">
+            <p class="hand reply" id="reply" data-mate="friend" aria-hidden="true"></p>
+          </div>
+          <div class="leaf-face back paper">
+            <label class="hand mine-label" for="mine">오늘, 한 줄</label>
+            <textarea class="hand" id="mine" rows="4" maxlength="60" autocomplete="off" spellcheck="false" placeholder="여기에 적어 보세요"></textarea>
+          </div>
+        </div>
+        <div class="leaf" id="leaf-a">
+          <div class="leaf-face front paper today">
+            <p class="serif date" id="date"></p>
+            <p class="serif word">우산</p>
+            <p class="hand">우산을 함께 썼던<br>날을 떠올려 보세요.</p>
+          </div>
+          <div class="leaf-face back paper">
+            <div role="img" id="writing" aria-label="예시 글, 우산. 우산을 같이 쓰자던 사람은 늘 왼쪽 어깨가 젖어 있었다. 나는 그게 비 때문인 줄 알았다. 오늘은 혼자 우산을 쓰는데, 이상하게 오른쪽이 넓다."></div>
+          </div>
+        </div>
+        <div class="blank" aria-hidden="true"></div><div class="blank" aria-hidden="true"></div><div class="blank" aria-hidden="true"></div>
+        <div class="leaf cover" id="cover" aria-hidden="true">
+          <div class="leaf-face front leather"><span class="foil">글자취</span></div>
+          <div class="leaf-face back lining"></div>
+        </div>
+        <div class="tabs" aria-hidden="true"><i>우산</i><i>창가</i><i></i></div>
+        <div class="ribbons" id="ribbons" role="group" aria-label="글벗 고르기">
+          <button type="button" data-mate="friend" aria-pressed="true"><span>마음을 읽는 친구</span></button>
+          <button type="button" data-mate="editor" aria-pressed="false"><span>의도를 읽는 편집자</span></button>
+          <button type="button" data-mate="companion" aria-pressed="false"><span>함께 읽는 문우</span></button>
         </div>
       </div>
-      <div class="mates" role="group" aria-label="글벗을 바꿔 읽어 보기">
-        <button type="button" data-mate="friend" aria-pressed="true">마음을 읽는 친구</button>
-        <button type="button" data-mate="editor" aria-pressed="false">의도를 읽는 편집자</button>
-        <button type="button" data-mate="companion" aria-pressed="false">함께 읽는 문우</button>
+      <div class="pile" id="pile"></div>
+      <div class="book tome" id="tome" aria-hidden="true">
+        <div class="block"><i class="under"></i><i class="side right"></i><i class="side front"></i><i class="side back"></i></div>
+        <div class="leaf-face base paper print"><p class="serif" id="printed"></p><p class="serif folio">1</p></div>
+        <div class="leaf cover" id="tome-cover">
+          <div class="leaf-face front leather green"><span class="foil">나의 겨울</span><svg id="foil" viewBox="0 0 100 70"></svg></div>
+          <div class="leaf-face back lining"></div>
+        </div>
       </div>
-      <p class="fine desk-note">끈을 바꿔 보세요. 같은 글도 글벗마다 다르게 읽어요. 보여 드리려고 쓴 예시예요.</p>
+      <div class="pencil" id="pencil" aria-hidden="true"><i></i></div>
     </div>
-  </section>
+    <div class="heavens" id="heavens">
+      <i class="meteor" aria-hidden="true"></i>
+      <svg id="lines" aria-hidden="true"></svg>
+      <div id="stars" role="group" aria-label="쓴 날의 별. 누르면 그날의 글이 펼쳐져요"></div>
+      <div class="sheet" id="sheet" role="region" aria-labelledby="sheet-day" hidden><p class="serif" id="sheet-day"></p><p class="hand" id="sheet-text"></p><button type="button" id="sheet-close">접어 두기</button></div>
+    </div>
+    <div class="spark" id="spark" aria-hidden="true"></div>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="bookmark" id="bookmark" aria-hidden="true"></div>
+  </div>
 
-  <section class="day" id="day" aria-labelledby="day-title">
-    <h2 id="day-title">글감이 놓이고, 쓰고, 별이 되기까지</h2>
-
-    <article class="row">
+  <div class="beats">
+    <section class="beat hero">
       <div class="words">
-        <h3>글감 두 개가 먼저 와 있어요</h3>
-        <p>매일 새 글감 두 개와 자유 주제 하나가 공책 옆에 탭으로 꽂혀요. 저녁 9시에 알려 드리고, 시각은 바꾸거나 끌 수 있어요.</p>
+        <h1>하루 한 편,<br>내 글을 알아봐&nbsp;주는&nbsp;공책</h1>
+        <p>오늘 있었던 일을 다 적지 않아도 괜찮아요. 한 줄에 숨겨 둔 마음을 AI 글벗이 읽어 주고, 쓴 글은 별이 되어 쌓여요.</p>
+        <p class="actions"><a class="button" href="beta.html" data-cta="hero">테스트 참여하기</a></p>
+        <p class="fine">안드로이드 비공개 테스트 중이에요. 테스트 기간에는 무료이고 광고가 없어요.</p>
+        <p class="hint" aria-hidden="true">천천히 내리면 공책이 열려요</p>
+      </div>
+    </section>
+    <section class="beat" id="day">
+      <div class="words">
+        <h2>글감이 먼저 와 있어요</h2>
+        <p>매일 새 글감 두 개와 자유 주제 하나가 공책에 탭으로 꽂혀요. 저녁 9시에 알려 드리고, 시각은 바꾸거나 끌 수 있어요.</p>
       </div>
       <div class="screens"><img class="phone" src="img/today.webp" width="620" height="1377" loading="lazy" alt="나무 책상 위 가죽 공책. 옆에 가을바람, 거리라고 적힌 글감 탭과 빈 탭이 꽂혀 있다."></div>
-    </article>
-
-    <article class="row flip">
+    </section>
+    <section class="beat long">
       <div class="words">
-        <h3>연필 소리를 들으며 써요</h3>
-        <p>종이 위에 손글씨 같은 서체로 적어요. 다 쓰고 책갈피 끈을 당기면 글벗에게 건네져요.</p>
-        <p>고칠 만한 곳은 글벗이 쪽지로 끼워 둬요. 고칠지 말지는 내가 정해요.</p>
+        <h2>연필 소리를 들으며 써요</h2>
+        <p class="film-only">내리는 만큼 연필이 움직여요. 앱에서는 획의 모양마다 다른 소리와 진동이 손끝에 닿아요.</p>
+        <p class="still-only">종이 위에 손글씨 같은 서체로 적어요. 다 쓰고 책갈피 끈을 당기면 글벗에게 건네져요. 고칠 만한 곳은 글벗이 쪽지로 끼워 둬요.</p>
       </div>
-      <div class="screens two">
-        <img class="phone" src="img/write.webp" width="620" height="1377" loading="lazy" alt="줄 공책에 손글씨로 쓴 짧은 글과 초록 책갈피 끈, 연필, 봉투.">
-        <img class="phone" src="img/advice.webp" width="620" height="1377" loading="lazy" alt="같은 공책에 펼친 글벗의 쪽지. 첫 문장을 맨 끝으로 옮기면 여운이 길어진다고 적혀 있다.">
-      </div>
-    </article>
-
-    <article class="row">
+      <div class="screens two"><img class="phone" src="img/write.webp" width="620" height="1377" loading="lazy" alt="줄 공책에 손글씨로 쓴 짧은 글과 초록 책갈피 끈, 연필, 봉투."><img class="phone" src="img/advice.webp" width="620" height="1377" loading="lazy" alt="같은 공책에 펼친 글벗의 쪽지. 첫 문장을 맨 끝으로 옮기면 여운이 길어진다고 적혀 있다."></div>
+    </section>
+    <section class="beat long">
       <div class="words">
-        <h3>숨긴 마음을 글벗이 읽어요</h3>
-        <p>은유 하나, 장면 하나에 담은 뜻을 짚어 줘요. 맞다고 하거나 조금 다르다고 대답하면 이야기가 이어져요.</p>
-        <p>글벗의 해석과 글에서 읽어 낸 마음은 나만 볼 수 있어요.</p>
+        <h2>숨긴 마음을 글벗이 읽어요</h2>
+        <p class="film-only">책갈피 끈을 당겨 글벗을 바꿔 보세요. 같은 글도 다르게 읽어요.</p>
+        <p class="still-only">은유 하나, 장면 하나에 담은 뜻을 짚어 줘요. 맞다고 하거나 조금 다르다고 대답하면 이야기가 이어져요.</p>
+        <p class="fine">글벗의 해석은 나만 볼 수 있어요. 여기 글은 보여 드리려고 쓴 예시예요.</p>
+        <p class="sr" id="reply-live" aria-live="polite"></p>
       </div>
-      <div class="screens two">
-        <img class="phone" src="img/reading.webp" width="620" height="1377" loading="lazy" alt="글벗이 글을 읽고 건넨 말과, 하루 종일 회의만 하다가 겨우 창문을 열었다는 대답.">
-        <img class="phone" src="img/mates.webp" width="620" height="1377" loading="lazy" alt="함께 읽는 문우를 고르는 화면. 푸른 글씨로 글에 대해 질문하고 있다.">
-      </div>
-    </article>
-  </section>
-
-  <section class="sky" aria-labelledby="sky-title">
-    <svg class="stars" id="stars" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-    <div class="row">
+      <div class="screens two"><img class="phone" src="img/reading.webp" width="620" height="1377" loading="lazy" alt="글벗이 글을 읽고 건넨 말과, 하루 종일 회의만 하다가 겨우 창문을 열었다는 대답."><img class="phone" src="img/mates.webp" width="620" height="1377" loading="lazy" alt="함께 읽는 문우를 고르는 화면. 푸른 글씨로 글에 대해 질문하고 있다."></div>
+    </section>
+    <section class="beat long film-only">
       <div class="words">
-        <h3 id="sky-title">쓴 글은 별이 돼요</h3>
-        <p>글의 분위기에 따라 별빛이 물들고, 날과 날이 이어져 별자리가 돼요. 별을 꾹 누르면 그날의 글이 다시 펼쳐져요.</p>
+        <h2>이제 한 줄 적어 보세요</h2>
+        <p>오늘 본 것 하나면 돼요. 공책을 눌러 적고, 다 쓰면 그대로 내려 보세요.</p>
+      </div>
+    </section>
+    <section class="beat long film-only">
+      <div class="words">
+        <h2>공책을 덮고, 고개를 들면</h2>
+        <p>앱의 화면은 끊기지 않아요. 책상 위에는 창이 있고, 창 너머에 내가 쓴 날들이 있어요.</p>
+      </div>
+    </section>
+    <section class="beat long">
+      <div class="words">
+        <h2>쓴 글은 별이 돼요</h2>
+        <p>글의 분위기에 따라 별빛이 물들어요. 별을 누르면 그날의 글이 다시 펼쳐져요.</p>
       </div>
       <div class="screens"><img class="phone" src="img/sky.webp" width="620" height="1377" loading="lazy" alt="밤하늘에 이어진 별들과, 별을 눌러 펼친 10월 10일의 글."></div>
-    </div>
-  </section>
-
-  <section class="day after" aria-labelledby="others-title">
-    <article class="row flip">
+    </section>
+    <section class="beat long">
       <div class="words">
-        <h3 id="others-title">같은 글감으로 쓴 다른 하루를 읽어요</h3>
-        <p>보내기로 고른 글만 필명으로 보여요. 편지지를 넘기듯 읽다가 마음에 남는 글은 꾹 눌러 보관함에 담아요.</p>
-        <p>댓글과 좋아요 수는 없어요.</p>
+        <h2>같은 글감으로 쓴 다른&nbsp;하루</h2>
+        <p>보내기로 고른 글만 필명으로 보여요. <span class="film-only">편지지를 옆으로 밀어 넘겨 보세요.</span> 댓글과 좋아요 수는 없어요.</p>
+        <p class="film-only"><button type="button" class="button plain small" id="next-letter">다음 장</button></p>
       </div>
-      <div class="screens two">
-        <img class="phone" src="img/browse.webp" width="620" height="1377" loading="lazy" alt="햇밤이라는 글감으로 다른 사람이 쓴 글이 편지지 더미로 쌓여 있다.">
-        <img class="phone" src="img/archive.webp" width="620" height="1377" loading="lazy" alt="받아 보는 사람 네 명과 스크랩한 글 세 편이 놓인 보관함.">
+      <div class="screens two"><img class="phone" src="img/browse.webp" width="620" height="1377" loading="lazy" alt="햇밤이라는 글감으로 다른 사람이 쓴 글이 편지지 더미로 쌓여 있다."><img class="phone" src="img/archive.webp" width="620" height="1377" loading="lazy" alt="받아 보는 사람 네 명과 스크랩한 글 세 편이 놓인 보관함."></div>
+    </section>
+    <section class="beat long" id="book">
+      <div class="words">
+        <h2>써 둔 글을 책 한 권으로</h2>
+        <p>기간만 고르면 표지와 차례가 있는 A5 크기 책(PDF)으로 엮어 드려요. 저장하거나 집에서 인쇄할 수 있어요.</p>
+        <p class="price"><strong data-price>4,900원</strong> 한 권, 한 번만 결제해요</p>
+        <p><a class="button plain" href="book.html" data-cta="book">책으로 엮기</a></p>
+        <p class="fine" id="not-yet" hidden>아직 판매를 준비하고 있어요. 지금은 책 모양을 미리 볼 수 있어요.</p>
       </div>
-    </article>
-  </section>
-
-  <section class="bind" id="book" aria-labelledby="book-title">
-    <div class="cover" aria-hidden="true">
-      <span>스물넷의 가을</span>
-      <svg viewBox="0 0 100 60"><polyline points="12,44 27,30 41,36 56,17 70,25 88,10"/><circle cx="12" cy="44" r="1.6"/><circle cx="27" cy="30" r="1.2"/><circle cx="41" cy="36" r="1.9"/><circle cx="56" cy="17" r="1.4"/><circle cx="70" cy="25" r="1.1"/><circle cx="88" cy="10" r="2.1"/></svg>
-    </div>
-    <div class="words">
-      <h2 id="book-title">써 둔 글을 책 한 권으로</h2>
-      <p>기간만 고르면 표지와 차례가 있는 A5 크기 책(PDF)으로 엮어 드려요. 저장하거나 집에서 인쇄할 수 있어요. 내 글로 표지와 첫 장을 먼저 본 뒤에 정하세요.</p>
-      <p class="price"><strong data-price>4,900원</strong> 한 권, 한 번만 결제해요</p>
-      <p><a class="button plain" href="book.html" data-cta="book">책으로 엮기</a></p>
-      <p class="fine" id="not-yet" hidden>아직 판매를 준비하고 있어요. 지금은 책 모양을 미리 볼 수 있어요.</p>
-    </div>
-  </section>
+    </section>
+    <section class="beat last">
+      <div class="words">
+        <h2 id="last-title">오늘은 한 줄이면 돼요</h2>
+        <p id="last-text">공책을 펼쳐 둘게요.</p>
+        <p><a class="button" href="beta.html" data-cta="last">테스트 참여하기</a></p>
+      </div>
+    </section>
+  </div>
+</div>
 
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <h2 id="faq-title">자주 묻는 질문</h2>
@@ -153,12 +203,6 @@
       <details><summary>AI는 내 글을 어떻게 쓰나요?</summary><p>글벗에게 건넨 글과 최근 글 몇 편을 답을 만들려고 Google Gemini(미국)로 보내요. 처음 건네기 전에 먼저 여쭤봐요. 건네지 않고 쓰기만 해도 돼요. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 있어요.</p></details>
     </div>
   </section>
-
-  <section class="last">
-    <h2>오늘은 한 줄이면 돼요</h2>
-    <p>공책을 펼쳐 둘게요.</p>
-    <a class="button" href="beta.html" data-cta="last">테스트 참여하기</a>
-  </section>
 </main>
 
 <footer>
@@ -166,7 +210,7 @@
     <h2 id="seller-title">판매자 정보</h2>
     <div id="seller"></div>
   </section>
-  <p class="links"><a href="beta.html">테스트 안내</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="book_terms.html">책 판매 약관</a><a href="mailto:wjdgks7178@gmail.com">문의</a><button type="button" id="stats" hidden></button></p>
+  <p class="links"><a href="beta.html">테스트 안내</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="book_terms.html">책 판매 약관</a><a class="toggle-still" href="?still">움직임 없이 보기</a><a href="mailto:wjdgks7178@gmail.com">문의</a><button type="button" id="stats" hidden></button></p>
 </footer>
 </body>
 </html>
