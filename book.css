@@ -1,0 +1,227 @@
+/* 책으로 엮기 (book.html). 색은 이 사이트의 다른 페이지와 같고, 표지는 앱의 바느질한 초록 가죽을 옮겼다. */
+:root {
+  --paper: #f6f0e4; --ink: #2b211b; --soft: #6f5e50; --line: #d9ccb6; --accent: #8a4b2a;
+  --on-accent: #fffaf0; --field: #fffaf0; --error: #9c2f1f;
+  --page: #fffaf0; --page-ink: #2b211b; --page-soft: #6f5e50; --page-line: #ddd0ba;
+  --leather: #2e4636; --gilt: #e9d3a0;
+  --shadow: 0 1px 2px rgb(43 33 27 / .16), 0 10px 24px -12px rgb(43 33 27 / .4);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1c1714; --ink: #ece3d6; --soft: #b3a594; --line: #3d332b; --accent: #d39a6a;
+    --on-accent: #1c1714; --field: #26201b; --error: #f0a08c;
+    /* 책은 물건이라 어두운 방에서도 종이색이다. 눈부시지 않게 한 톤 낮춘다 */
+    --page: #ddd2be; --page-soft: #5f5044; --page-line: #c2b59d;
+    --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 12px 28px -12px rgb(0 0 0 / .8);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.75 "Gowun Batang", "Nanum Myeongjo", serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+main, .site-head, .site-foot { max-width: 68rem; margin: 0 auto; padding-inline: 1rem; }
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.2rem; line-height: 1.5; margin: 0 0 .75rem; }
+h3 { font-size: 1rem; margin: 0 0 .75rem; font-weight: 400; color: var(--soft); }
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+.fine { font-size: .875rem; line-height: 1.65; color: var(--soft); }
+.error { color: var(--error); margin: .5rem 0; }
+.error:empty, .fine:empty, .rest:empty { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--field); padding: .5rem 1rem; z-index: 2; }
+.skip:focus { top: .5rem; }
+
+/* ── 단추와 칸 ── */
+button, input { font: inherit; color: inherit; }
+.button {
+  min-height: 3rem; padding: .5rem 1.25rem; cursor: pointer;
+  background: var(--field); border: 1px solid var(--soft); border-radius: 3px;
+}
+.button:hover:not(:disabled) { border-color: var(--accent); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.button:disabled { background: transparent; border: 1px dashed var(--soft); color: var(--soft); cursor: default; }
+.link { background: none; border: 0; padding: .5rem 0; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+form label, legend { display: block; padding: 0; margin: 1rem 0 .35rem; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+input:not([type=checkbox]) {
+  display: block; width: 100%; min-height: 3rem; padding: .5rem .75rem;
+  background: var(--field); border: 1px solid var(--soft); border-radius: 3px;
+}
+input::placeholder { color: var(--soft); opacity: 1; }
+fieldset:disabled { opacity: .6; }
+
+/* ── 머리 ── */
+.site-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; padding-block: 1rem; }
+.site-head p { margin: 0; }
+.site-name a { color: var(--ink); text-decoration: none; font-weight: 700; }
+.site-name span { font-weight: 400; color: var(--soft); margin-left: .35rem; }
+.account { font-size: .9rem; color: var(--soft); }
+.account .link { margin-left: .5rem; }
+main { padding-block: 1.5rem 4rem; min-height: 60vh; }
+
+/* ── 이용 통계 동의. 본문을 덮지 않게 머리 아래에 띠로 둔다 ── */
+.consent { max-width: 66rem; margin: 0 auto; padding: 1rem 0; border-block: 1px solid var(--line); width: calc(100% - 2rem); }
+.consent h2 { font-size: 1rem; margin-bottom: .25rem; }
+.consent p { font-size: .875rem; line-height: 1.65; color: var(--soft); margin: 0; }
+.consent .consent-choice { display: flex; gap: .75rem; margin-top: .75rem; }
+.consent-choice .button { flex: 1; color: var(--ink); white-space: nowrap; }
+
+/* ── 로그인 전 ── */
+.intro { display: grid; gap: 2.5rem; }
+.price { margin-bottom: 1.5rem; }
+.price strong { font-size: 1.35rem; margin-right: .25rem; }
+.login .button { display: flex; align-items: center; gap: .75rem; width: 100%; margin-bottom: .6rem; text-align: left; }
+.login i { width: .8rem; height: .8rem; border-radius: 50%; border: 1px solid rgb(0 0 0 / .25); }
+.login-google i { background: #4285f4; }
+.login-kakao i { background: #fee500; }
+.login-naver i { background: #03c75a; }
+.sample { margin: 0; min-width: 0; }
+.sample figcaption { font-size: .875rem; color: var(--soft); margin-bottom: .75rem; }
+.sample b { display: inline-block; border: 1px solid currentcolor; border-radius: 2px; padding: 0 .4rem; margin-right: .4rem; font-weight: 400; color: var(--accent); }
+.facts { margin-top: 3.5rem; }
+dl { margin: 0; }
+.facts dt { font-weight: 700; margin-top: 1rem; }
+dd { margin: 0; }
+
+/* ── 책 ── */
+.book { display: grid; gap: 1.25rem; justify-items: center; }
+.sheet {
+  width: 100%; max-width: 26rem; aspect-ratio: 148 / 210; min-width: 0;
+  padding: 2.5rem 1.75rem; background: var(--page); color: var(--page-ink);
+  box-shadow: var(--shadow); border-radius: 1px 3px 3px 1px;
+}
+.sheet h2, .sheet h3 { color: inherit; font-weight: 700; }
+.cover {
+  position: relative; display: flex; flex-direction: column; text-align: center;
+  background: var(--leather); color: var(--gilt); padding: 3rem 1.75rem 2.25rem 2.7rem;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+/* 책등 골과 바느질 */
+.cover::before { content: ""; position: absolute; inset: 0 auto 0 1rem; border-left: 1px solid rgb(0 0 0 / .35); box-shadow: 1px 0 rgb(255 255 255 / .07); }
+.cover::after { content: ""; position: absolute; inset: .65rem .65rem .65rem 1.6rem; border: 1px dashed rgb(233 211 160 / .5); border-radius: 3px; }
+.cover-title { font-size: 1.5rem; line-height: 1.5; margin: 0; text-wrap: balance; }
+.cover svg { width: 100%; height: auto; margin: auto 0; display: block; }
+.cover circle { fill: var(--gilt); }
+.cover polyline { fill: none; stroke: var(--gilt); stroke-width: .25; opacity: .55; }
+.cover p { margin: 0; font-size: .9rem; }
+.cover .cover-range { font-size: .8rem; }
+.contents h2 { font-size: 1.1rem; margin-bottom: 1.25rem; }
+.contents h3 { font-size: .875rem; font-weight: 400; color: var(--page-soft); margin: 1.25rem 0 .35rem; }
+.contents ol { list-style: none; margin: 0; padding: 0; }
+.contents li { display: flex; align-items: baseline; gap: .5rem; padding: .2rem 0; }
+.contents li::after { content: ""; order: 1; flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--page-soft); }
+.contents .toc-date { order: 2; font-size: .85rem; color: var(--page-soft); white-space: nowrap; }
+.contents a { color: inherit; text-decoration: none; }
+.contents a:hover { text-decoration: underline; }
+.piece-date { font-size: .85rem; color: var(--page-soft); margin: 0 0 .25rem; }
+.piece h2 { font-size: 1.3rem; margin: 0 0 1.75rem; }
+.piece-body { white-space: pre-wrap; line-height: 1.95; }
+.colophon { display: flex; flex-direction: column; justify-content: flex-end; font-size: .875rem; color: var(--page-soft); }
+.colophon p { margin: 0; }
+.colophon .colophon-title { color: var(--page-ink); font-size: 1rem; font-weight: 700; }
+.maker-preview .contents { overflow-y: auto; max-height: 38rem; }
+.rest { text-align: center; margin: 1.5rem 0 0; color: var(--soft); }
+.none { color: var(--soft); padding: 3rem 1rem; text-align: center; border: 1px dashed var(--line); width: 100%; }
+
+/* ── 엮기 ── */
+.waiting { padding: 4rem 0 1rem; color: var(--soft); }
+.notice { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--field); padding: 1rem 1.25rem; margin-bottom: 2rem; }
+.notice p:last-of-type { margin: 0; }
+.notice .button { margin-top: .75rem; }
+#shelf { margin-bottom: 3rem; }
+.shelf { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.shelf li { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.shelf div { flex: 1 1 14rem; min-width: 0; }
+.shelf p { margin: 0; }
+.shelf-title { font-weight: 700; }
+.maker { display: grid; gap: 2.5rem; min-width: 0; }
+.maker > * { min-width: 0; }
+.buy { border-top: 1px solid var(--line); padding-top: 2rem; }
+.summary { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.25rem; margin-bottom: 1rem; }
+.summary dt { color: var(--soft); }
+.agree { display: flex; gap: .75rem; align-items: flex-start; margin: 1.25rem 0; }
+.agree input { flex: none; width: 1.4rem; height: 1.4rem; margin: .2rem 0 0; accent-color: var(--accent); }
+.agree label { margin: 0; font-size: .95rem; }
+.buy .button { width: 100%; }
+
+/* ── 펼친 책 ── */
+.reader-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 1rem; background: var(--paper); border-bottom: 1px solid var(--line); padding: .75rem 0; margin-bottom: 1.5rem; }
+.reader-bar .fine { flex-basis: 100%; margin: 0; }
+.reader .sheet { max-width: 34rem; padding: 3rem 2rem; scroll-margin-top: 8rem; }
+
+dialog { max-width: 28rem; width: calc(100% - 2rem); border: 1px solid var(--line); border-radius: 4px; padding: 1.5rem; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgb(20 15 12 / .6); }
+dialog form { display: flex; gap: .75rem; margin-top: 1.25rem; }
+dialog .button { flex: 1; }
+
+/* ── 발 ── */
+.site-foot { border-top: 1px solid var(--line); padding-block: 2rem 3rem; font-size: .875rem; color: var(--soft); display: grid; gap: 1.5rem; }
+.site-foot h2 { font-size: .95rem; margin-bottom: .35rem; color: var(--ink); }
+.site-foot ul { margin: 0; padding-left: 1.1rem; }
+.site-foot dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; }
+.site-foot p { margin: 0; }
+.foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+.foot-links a { padding: .5rem 0; }
+
+@media (min-width: 40rem) {
+  .range { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+  .range legend { grid-column: 1 / -1; }
+  .range label { margin-top: 0; grid-row: 1; }
+  .consent { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; align-items: center; }
+  .spread, .maker-preview .book { grid-template-columns: 1fr 1fr; align-items: start; }
+  .spread { gap: 0; }
+  .spread .sheet:first-child { border-radius: 3px 1px 1px 3px; }
+  .maker-preview .piece, .maker-preview .none { grid-column: 1 / -1; }
+  .facts dl { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem 1.5rem; max-width: 44rem; }
+  .facts dt { margin: 0; }
+  .reader .sheet { padding: 4.5rem 4rem; }
+  .reader .cover { padding: 6rem 3.5rem 4rem 4.45rem; }
+  .reader .cover-title { font-size: 2.1rem; }
+}
+@media (min-width: 60rem) {
+  h1 { font-size: 2.2rem; }
+  main { padding-top: 2.5rem; }
+  .intro { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: 4rem; align-items: start; }
+  .maker { grid-template-columns: 20rem minmax(0, 1fr); gap: 2.5rem 4rem; }
+  .maker-form { position: sticky; top: 1.5rem; align-self: start; }
+  .range { display: block; }
+  .range label { margin-top: .75rem; }
+  .buy { grid-column: 2; max-width: 34rem; }
+  .site-foot { grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; }
+  .foot-links { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .button { transition: border-color .15s; }
+}
+
+/* ── 인쇄: 책만 A5로. 표지는 여백 없이, 글마다 새 쪽 ── */
+@page { size: A5; margin: 20mm 17mm 22mm; @bottom-center { content: counter(page); font: 9pt "Gowun Batang", serif; color: #6f5e50; } }
+@page cover { margin: 0; @bottom-center { content: none; } }
+@media print {
+  :root { --paper: #fff; --ink: #2b211b; --page: #fff; --page-ink: #2b211b; --page-soft: #6f5e50; }
+  .reading .site-head, .reading .site-foot, .reading .reader-bar, .reading .consent, .reading .skip, .reading #reader-title { display: none; }
+  .reading, .reading main { max-width: none; min-height: 0; margin: 0; padding: 0; background: #fff; }
+  .reading .reader { display: block; }
+  .reading .sheet { max-width: none; aspect-ratio: auto; padding: 0; box-shadow: none; border-radius: 0; background: none; break-after: page; }
+  .reading .sheet:last-child { break-after: auto; }
+  .reading .cover { page: cover; width: 148mm; height: 209.5mm; padding: 34mm 18mm 24mm 23mm; background: var(--leather); }
+  .reading .cover::before { left: 7mm; }
+  .reading .cover::after { inset: 6mm 6mm 6mm 11mm; }
+  .reading .cover-title { font-size: 22pt; }
+  .reading .cover p { font-size: 11pt; }
+  .reading .cover .cover-range { font-size: 9.5pt; }
+  .reading .contents h3, .reading .piece header { break-after: avoid; }
+  .reading .contents li { break-inside: avoid; }
+  .reading .piece h2 { font-size: 15pt; }
+  .reading .piece-body { font-size: 10.5pt; line-height: 1.9; orphans: 2; widows: 2; }
+  .reading .colophon { display: block; padding-top: 132mm; }
+}
